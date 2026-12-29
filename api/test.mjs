@@ -2,7 +2,9 @@
 import assert from 'node:assert/strict'
 import worker, { BYTES } from './worker.js'
 const online = process.argv[2], base = online || 'https://300.heyalex.dev'
-const ask = (path, options, env = {}) => { const r = new Request(base + path, options); return online ? fetch(r) : worker.fetch(r, env) }
+const ask = (path, options, env = {}) => { const r = new Request(base + path, options); return online ? slowly(r) : worker.fetch(r, env) }
+// The real one takes about 15 requests in ten seconds.
+const slowly = async r => { await new Promise(done => setTimeout(done, 800)); return fetch(r) }
 const post = (path, body, type) => ask(path, { method: 'POST', body, headers: type ? { 'Content-Type': type } : {} })
 const json = async (path, value) => { const r = await post(path, JSON.stringify(value), 'application/json'); return [r.status, await r.json(), r] }
 const curl = 'application/x-www-form-urlencoded'
@@ -25,5 +27,5 @@ await bad(404, /\/api/, json('/api/nope', {}))
 assert.equal((await post('/api/write', '{', 'application/json')).status, 400); assert.equal((await post('/api/write', new Uint8Array([255, 254]))).status, 400)
 const get = await ask('/api/write'); assert.equal(get.status, 405); assert.match(get.headers.get('Allow'), /POST/)
 const pre = await ask('/api/write', { method: 'OPTIONS' }); assert.equal(pre.status, 204); assert.match(pre.headers.get('Access-Control-Allow-Headers'), /Content-Type/)
-if (!online) { const r = await ask('/api/write', { method: 'POST', body: 'x' }, { LIMIT: { limit: async () => ({ success: false }) } }); assert.equal(r.status, 429); assert.equal(r.headers.get('Retry-After'), '60') }
+if (!online) { const r = await ask('/api/write', { method: 'POST', body: 'x' }, { LIMIT: { limit: async () => ({ success: false }) } }); assert.equal(r.status, 429); assert.equal(r.headers.get('Retry-After'), '10') }
 console.log('api:', online || 'here', 'works')

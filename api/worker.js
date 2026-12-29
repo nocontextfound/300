@@ -58,7 +58,7 @@ export default {
       if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...open, 'Access-Control-Allow-Methods': 'POST', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400' } })
       if (request.method !== 'POST') throw new Problem(405, `Use POST. See ${url.origin}/api`, { Allow: 'POST, OPTIONS' })
       const who = request.headers.get('CF-Connecting-IP') || 'nobody'
-      if (env.LIMIT && !(await env.LIMIT.limit({ key: who })).success) throw new Problem(429, "That's more than 60 a minute. Wait a moment.", { 'Retry-After': '60' })
+      if (env.LIMIT && !(await env.LIMIT.limit({ key: who })).success) throw new Problem(429, "That's too many at once. Wait ten seconds.", { 'Retry-After': '10' })
       let input = await body(request)
       if (json) {
         try { input = JSON.parse(input)?.[job.field] } catch { throw new Problem(400, 'This is not JSON.') }

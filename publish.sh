@@ -10,16 +10,22 @@ for _ in $(seq 1 20); do ip=$(dig +short @meg.ns.cloudflare.com "$host" | grep -
 [ -n "$ip" ] || { echo "$host has no address yet" >&2; exit 1; }
 get() { curl -sS --resolve "$host:443:$ip" --retry 5 --retry-delay 3 --retry-all-errors "$@"; }
 # It can take two minutes until every server of Cloudflare has the new files.
-for file in index.html api.html openapi.json site.css app.js ui.js rules.js translate.js img/icon.png img/share.png; do
-  address=$file
-  case $file in index.html) address= ;; api.html) address=api ;; esac
-  for try in $(seq 30); do
-    if get -f "https://$host/$address?$(date +%s)" 2>/dev/null | cmp -s - "site/$file"; then break; fi
-    [ "$try" -lt 30 ] || { echo "$host/$file isn't the one that was sent" >&2; exit 1; }
+same() {
+  local address=$1
+  case $1 in index.html) address= ;; api.html) address=api ;; esac
+  for _ in $(seq 24); do
+    if get -f "https://$host/$address?$(date +%s)" 2>/dev/null | cmp -s - "site/$1"; then return; fi
     sleep 5
   done
-done
+  echo "$host/$1 isn't the one that was sent" >&2; return 1
+}
+waiting=()
+for file in index.html api.html openapi.json site.css app.js ui.js rules.js translate.js img/icon.png img/share.png; do same "$file" & waiting+=($!); done
+for job in "${waiting[@]}"; do wait "$job" || bad=1; done
+[ -z "${bad:-}" ] || exit 1
 [ "$(get -o /dev/null -w '%{http_code}' "https://$host/nope")" = 404 ]
+# Cloudflare adds its own tags to a page, unless it's told not to.
+if get "https://$host/nope" | grep -qE 'agent:endpoint|cloudflareinsights'; then echo "Cloudflare changed a page" >&2; exit 1; fi
 # What isn't part of the page stays home.
 for file in wrangler.jsonc publish.sh worker.js; do [ "$(get -o /dev/null -w '%{http_code}' "https://$host/$file")" = 404 ] || { echo "$file is online and shouldn't be" >&2; exit 1; }; done
 get -I "https://$host/" | grep -qi "^content-security-policy: default-src 'none'"

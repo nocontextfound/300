@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>300: turn any text into a chess game</title>
+<meta name="description" content="Write a note and it becomes a real, legal chess game. Paste the game and it becomes your note again. Free, in your browser, without an account.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="300: turn any text into a chess game">
+<meta property="og:description" content="Write a note and it becomes a real, legal chess game. Paste the game and it becomes your note again.">
+<meta property="og:image" content="https://300.heyalex.dev/img/share.png">
+<meta property="og:url" content="https://300.heyalex.dev/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://300.heyalex.dev/">
+<link rel="icon" href="img/icon.png">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<main>
+  <header>
+    <a class="mark" href="/"><img src="img/icon.png" alt="" width="36" height="36"><b>300</b></a>
+    <h1>Turn any text into a chess game</h1>
+    <nav><a class="link" href="#how">How it works</a><a class="link" href="/api">API</a><button class="link" id="open">Open a file…</button><button class="link" id="saveAll" disabled>Save all</button><input type="file" id="file" accept=".pgn,.txt" hidden></nav>
+  </header>
+
+  <section class="desk" aria-label="Translator">
+    <div class="paper">
+      <label class="sr" for="text">Your note, or a game to read</label>
+      <textarea id="text" placeholder="Meet me by the fountain at noon."></textarea>
+      <p class="say" id="say" aria-live="polite">Type anything. Or paste a game to read what it says.</p>
+      <div class="row"><button class="go" id="copy" disabled>Copy game</button><button class="soft" id="link" disabled>Copy link</button><button class="soft" id="keep" hidden>Keep it</button><button class="link away" id="remove" hidden>Remove</button></div>
+      <noscript><p class="bad">The translating happens in your browser, so this page needs JavaScript.</p></noscript>
+    </div>
+    <div class="table">
+      <canvas id="board" width="128" height="128"></canvas>
+      <div class="under"><button class="play" id="play" aria-label="Play the game"><svg viewBox="0 0 16 16" aria-hidden="true"><path id="icon" d="M3 1l11 7-11 7z"/></svg></button><input type="range" id="at" min="0" max="0" aria-label="Move"></div>
+    </div>
+    <div class="score">
+      <p id="why">Every move says a bit of your text.</p>
+      <ol id="moves" aria-label="The moves"></ol>
+    </div>
+  </section>
+
+  <section aria-labelledby="title">
+    <div class="bar"><h2 id="title">Your notes</h2><input class="search" id="search" type="search" placeholder="Search" aria-label="Search your notes" hidden></div>
+    <div class="wall" id="wall"></div>
+    <p class="empty" id="empty" hidden></p>
+  </section>
+
+  <div class="more">
+  <section class="how" aria-labelledby="how">
+    <h2 id="how">How a move says something</h2>
+    <p>In a chess position there are, say, 31 moves you could make. Choosing one of them says a number from 1 to 31. 300 turns your text into numbers, and each move takes the next one. Whoever reads the game sees the same positions, so they get the same numbers, and the text.</p>
+    <p>The name is an error message too: 300 Multiple Choices.</p>
+  </section>
+
+  <section class="how" aria-labelledby="ask">
+    <h2 id="ask">Questions</h2>
+    <h3>Is it secret?</h3>
+    <p>No. It hides a note, it doesn’t lock it. Anyone who pastes the game here can read it, so don’t use it for passwords.</p>
+    <h3>Where are my notes?</h3>
+    <p>In this browser, as games. Nothing you write is sent anywhere, and there is no account. If you clear this site’s data they’re gone, so press “Save all” now and then.</p>
+    <h3>What’s in a link?</h3>
+    <p>The moves of the game. They stand after the #, a part of the address that browsers don’t send to the website.</p>
+    <h3>What kind of file?</h3>
+    <p>PGN, which chess programs use for games. One file holds as many notes as you like.</p>
+    <h3>Why do they play so badly?</h3>
+    <p>Your text picks the moves, and it doesn’t know chess. The games follow every rule, though.</p>
+    <h3>How long can a note be?</h3>
+    <p>Up to 50,000 characters, in any language, with emoji. That’s about one move for every one or two characters. After 100 moves the players agree to a draw, and the note goes on in a new game.</p>
+  </section>
+  </div>
+</main>
+<footer>
+  <p><b>300</b> is made by <a href="https://github.com/nocontextfound">No Context</a>, which names its apps after error messages, like <a href="https://429.heyalex.dev">429</a>, <a href="https://507.heyalex.dev">507</a>, <a href="https://410.heyalex.dev">410</a> and <a href="https://406.heyalex.dev">406 Shoo Happens</a>. There’s an <a href="/api">API</a>, and the code is <a href="https://github.com/nocontextfound/300">on GitHub</a>.</p>
+</footer>
+
+<div id="notice" role="status" hidden><span></span><button>Undo</button></div>
+<script src="rules.js"></script><script src="translate.js"></script><script src="ui.js"></script><script src="app.js"></script>
+</body>
+</html>

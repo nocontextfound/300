@@ -1,0 +1,13 @@
+{
+  // The website is plain files, which are free on Cloudflare. Only /api/ runs code. Nothing about visitors or their notes is kept.
+  "name": "300",
+  "main": "api/worker.js",
+  "compatibility_date": "2026-12-17",
+  "routes": [{ "pattern": "300.heyalex.dev", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "300", "simple": { "limit": 60, "period": 60 } }],
+  // Wrong addresses get 404.html.
+  "assets": { "directory": "site", "not_found_handling": "404-page", "run_worker_first": ["/api/*"] }
+}

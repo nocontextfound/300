@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>300: the API</title>
+<meta name="description" content="Turn text into chess games and back from your own code. Two addresses, no key, free.">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://300.heyalex.dev/api">
+<link rel="icon" href="/img/icon.png">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<main>
+  <header><a class="mark" href="/"><img src="/img/icon.png" alt="" width="36" height="36"><b>300</b></a></header>
+  <article class="docs">
+    <h1>The API</h1>
+    <p>Two addresses: one turns text into a chess game, the other turns the game back. No key and no account.</p>
+
+    <h2>Text to a game</h2>
+    <pre tabindex="0"><code>curl https://300.heyalex.dev/api/write -d "Meet me by the fountain at noon."</code></pre>
+    <p>You get the game as a PGN, the file chess programs use.</p>
+
+    <h2>A game to text</h2>
+    <pre tabindex="0"><code>curl https://300.heyalex.dev/api/write -d "Meet me at noon." &gt; note.pgn
+curl https://300.heyalex.dev/api/read --data-binary @note.pgn</code></pre>
+    <p>With a file, use <code>--data-binary</code>: plain <code>-d</code> takes out the line breaks. A link from the page works too, and so do only the moves.</p>
+
+    <h2>With JSON</h2>
+    <p>Send JSON and you get JSON. It works from other websites too.</p>
+    <pre tabindex="0"><code>const { pgn, link, games, moves } = await fetch('https://300.heyalex.dev/api/write', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ text: 'Meet me at noon.' })
+}).then(r =&gt; r.json())
+
+const { text } = await fetch('https://300.heyalex.dev/api/read', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ game: pgn })
+}).then(r =&gt; r.json())</code></pre>
+
+    <h2>When it doesn’t work</h2>
+    <p>The answer says why, as text or as <code>{"error": "…"}</code>.</p>
+    <table>
+      <tr><th scope="row">400</th><td>Nothing was sent, or it isn’t valid JSON or UTF-8</td></tr>
+      <tr><th scope="row">405</th><td>It has to be a POST</td></tr>
+      <tr><th scope="row">413</th><td>It’s too long</td></tr>
+      <tr><th scope="row">422</th><td>There’s no text in this game, or a move was changed</td></tr>
+      <tr><th scope="row">429</th><td>More than about 60 requests in a minute</td></tr>
+    </table>
+
+    <h2>Good to know</h2>
+    <ul>
+      <li>A text can be 1,000 bytes, which is about 1,000 English letters. The <a href="/">page</a> takes 50,000 characters.</li>
+      <li>Your text goes to the server to be translated. It isn’t kept or logged. The page doesn’t use the API, so there your text stays with you.</li>
+      <li>It hides a text, it doesn’t lock it. Anyone can read the game.</li>
+      <li>For longer texts or no limits, run it yourself: <a href="https://github.com/nocontextfound/300">the code</a> has no dependencies.</li>
+      <li>For tools and agents there’s an <a href="/openapi.json">OpenAPI description</a>.</li>
+    </ul>
+  </article>
+</main>
+</body>
+</html>

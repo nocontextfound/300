@@ -1,6 +1,13 @@
 {
   "private": true,
   "type": "module",
-  "scripts": { "test": "node test.mjs && node api/test.mjs", "check": "node check.mjs", "pictures": "node tools/pictures.mjs" },
-  "devDependencies": { "puppeteer-core": "^24.0.0" }
+  "scripts": {
+    "test": "node test.mjs && node api/test.mjs",
+    "check": "node check.mjs",
+    "pictures": "node tools/pictures.mjs"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^24.0.0"
+  },
+  "license": "MIT"
 }

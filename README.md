@@ -47,3 +47,7 @@ npm run check    # clicks through the site in Chrome, on a Mac
 The rules are checked against published move counts. `frozen.pgn` is a game that must stay readable: the order of the moves, when a game ends, and the bytes in `translate.js` can never change, or people lose their notes.
 
 Made by [No Context](https://github.com/nocontextfound), which names its apps after error messages.
+
+## License
+
+[MIT](LICENSE). Use it for whatever you like.
